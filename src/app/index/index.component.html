@@ -1,0 +1,60 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+  <div class="container">
+    <a class="navbar-brand" href="#">Kec Notice Board</a>
+    <div class="d-flex">
+      <!-- Change this link to a button that will call goToLogin() -->
+      <button (click)="goToLogin()" class="btn btn-light admin-btn">Admin Panel</button>
+    </div>
+  </div>
+</nav>
+  
+  <div class="container">
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+      
+      <ng-container *ngIf="loading">
+        <div class="col">
+          <div class="card notice-card h-100">
+            <div class="card-body">
+              <h5 class="card-title">Loading notices...</h5>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+  
+      <ng-container *ngIf="!loading && notices.length">
+        <div class="col" *ngFor="let notice of notices">
+          <div class="card notice-card h-100">
+            <div class="card-body">
+              <h5 class="card-title">{{ notice.title }}</h5>
+              <p class="card-text">{{ notice.description }}</p>
+              <span class="badge bg-info text-dark mb-2">{{ notice.category }}</span>
+              <a *ngIf="notice.file"
+                 [href]="'http://localhost:5000' + notice.file"
+                 class="btn btn-sm btn-outline-primary"
+                 target="_blank">
+                View Attachment
+              </a>
+            </div>
+            <div class="card-footer bg-transparent">
+              <small class="text-muted">
+                {{ notice.createdAt | date:'medium' }}
+              </small>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+  
+      <ng-container *ngIf="!loading && !notices.length && !error">
+        <div class="col-12">
+          <div class="alert alert-info">No notices available</div>
+        </div>
+      </ng-container>
+  
+      <ng-container *ngIf="error">
+        <div class="col-12">
+          <div class="alert alert-danger">Error loading notices. Please try again later.</div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+  

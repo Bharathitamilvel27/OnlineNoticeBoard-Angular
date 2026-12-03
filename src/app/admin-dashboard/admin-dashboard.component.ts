@@ -1,77 +1,62 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-admin-dashboard',
+  standalone: true,
   templateUrl: './admin-dashboard.component.html',
   styleUrls: ['./admin-dashboard.component.css'],
-  standalone:false
+  imports: [CommonModule, FormsModule, RouterModule]
 })
-export class AdminDashboardComponent implements OnInit {
-  title = '';
-  description = '';
-  category = 'Academic';
-  file: File | null = null;
-  message = '';
-  error = false;
-  isLoading = false;
-
+export class AdminDashboardComponent {
   constructor(private http: HttpClient) {}
 
-  ngOnInit() {
-    this.hideSpinner();
+  showMessage(message: string, isError = false) {
+    const messageDiv = document.getElementById('message');
+    if (messageDiv) {
+      messageDiv.innerHTML = `
+        <div class="alert alert-${isError ? 'danger' : 'success'}">
+          ${message}
+        </div>
+      `;
+      setTimeout(() => messageDiv.innerHTML = '', 3000);
+    }
   }
 
-  onFileChange(event: any) {
-    this.file = event.target.files[0];
+  showLoading(show: boolean) {
+    const spinner = document.getElementById('loadingSpinner');
+    if (spinner) spinner.style.display = show ? 'block' : 'none';
   }
 
-  submitForm(event: Event) {
-    event.preventDefault();
-    this.showSpinner();
+  onSubmit(e: Event) {
+    e.preventDefault();
+    this.showLoading(true);
 
+    const form = e.target as HTMLFormElement;
     const formData = new FormData();
-    formData.append('title', this.title);
-    formData.append('description', this.description);
-    formData.append('category', this.category);
-    if (this.file) {
-      formData.append('file', this.file);
+
+    formData.append('title', (form.querySelector('#title') as HTMLInputElement).value);
+    formData.append('description', (form.querySelector('#description') as HTMLTextAreaElement).value);
+    formData.append('category', (form.querySelector('#category') as HTMLSelectElement).value);
+
+    const fileInput = form.querySelector('#file') as HTMLInputElement;
+    if (fileInput?.files?.[0]) {
+      formData.append('file', fileInput.files[0]);
     }
 
     this.http.post('http://localhost:5000/notices', formData).subscribe({
       next: () => {
-        this.message = 'Notice published successfully!';
-        this.error = false;
-        this.resetForm();
+        this.showMessage('Notice published successfully!');
+        form.reset();
+        this.showLoading(false);
       },
       error: (err) => {
-        this.message = err?.error?.message || 'Failed to publish notice.';
-        this.error = true;
-      },
-      complete: () => {
-        this.hideSpinner();
+        this.showMessage('Error: ' + err.message, true);
+        this.showLoading(false);
       }
     });
-  }
-
-  resetForm() {
-    this.title = '';
-    this.description = '';
-    this.category = 'Academic';
-    this.file = null;
-  }
-
-  showSpinner() {
-    const spinner = document.getElementById('loadingSpinner');
-    if (spinner) {
-      spinner.style.display = 'block';
-    }
-  }
-
-  hideSpinner() {
-    const spinner = document.getElementById('loadingSpinner');
-    if (spinner) {
-      spinner.style.display = 'none';
-    }
   }
 }

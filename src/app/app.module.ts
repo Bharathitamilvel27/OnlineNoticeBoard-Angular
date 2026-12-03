@@ -1,37 +1,26 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { FormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
-
 import { AppComponent } from './app.component';
-import { NoticeComponent } from './notice/notice.component';
-import { HomeComponent } from './home/home.component';
-import { AdminDashboardComponent } from './admin-dashboard/admin-dashboard.component';
-import { AppRoutingModule } from './app-routing.module';  // ✅ Import routing module here
-import { IndexComponent } from './index/index.component';  // ✅ Include IndexComponent
-import { NoticesService } from './notices.service'; // no 'services' folder
-import { DatePipe } from '@angular/common';
-
+import { NoticesComponent } from './notices/notices.component';  // Import the standalone component
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 
 @NgModule({
   declarations: [
     AppComponent,
-    HomeComponent,
-    NoticeComponent,
-    AdminDashboardComponent,
-    IndexComponent,  // ✅ Add IndexComponent to declarations
-    // Removed LoginComponent here since it's standalone
+    // Do not declare NoticesComponent here since it's a standalone component
   ],
   imports: [
     BrowserModule,
-    FormsModule,
-    CommonModule,
-   
-    HttpClientModule,
-    AppRoutingModule  // ✅ This replaces RouterModule.forRoot(routes)
+    CommonModule,  // CommonModule is still necessary for *ngIf and *ngFor
+    FormsModule,   // FormsModule is required for ngModel
+    RouterModule.forRoot([
+      { path: 'notices', component: NoticesComponent }  // Add NoticesComponent to the routing configuration
+    ]),
+    NoticesComponent // Import NoticesComponent as a standalone component
   ],
-  providers: [NoticesService, DatePipe],
+  providers: [],
   bootstrap: [AppComponent]
 })
 export class AppModule { }
